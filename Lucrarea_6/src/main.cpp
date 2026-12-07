@@ -2,33 +2,37 @@
 #include <iostream>
 #include <memory>
 
-
 // ITEM 13: Varianta GRESITA - Gestionarea manuala a resursei cu raw pointer
-void procesareConexiuneGresit(bool eroareRetea) {
-    ServerConnection* conn = createConnection(404, "192.168.1.10", 8080);
+void procesareConexiuneGresit(bool eroareRetea)
+{
+    ServerConnection *conn = createConnection(404, "192.168.1.10", 8080);
     conn->sendData("HELLO_SERVER");
 
-    if (eroareRetea) {
+    if (eroareRetea)
+    {
         std::cout << "  [Gresit - Raw Pointer] Eroare de retea! Iesire prematura cu 'return' inainte de 'delete conn' -> MEMORY LEAK!\n";
-        return; // Aici pierdem referinta la conexiune 
+        return; // Aici pierdem referinta la conexiune
     }
 
     delete conn; // Nu se ajunge niciodata aici daca eroareRetea == true!
 }
 
 // ITEM 13: Varianta CORECTA - Folosirea obiectelor RAII (Smart Pointers)
-void procesareConexiuneCorectUnique(bool eroareRetea) {
+void procesareConexiuneCorectUnique(bool eroareRetea)
+{
     // Regula 1 (Item 13): Punem resursa imediat intr-un obiect de administrare (RAII)
     std::unique_ptr<ServerConnection> conn(createConnection(101, "10.0.0.1", 443));
     conn->sendData("AUTH_TOKEN_SECURE");
 
-    if (eroareRetea) {
+    if (eroareRetea)
+    {
         std::cout << "  [Corect - std::unique_ptr] Eroare de retea! Iesim din functie, dar unique_ptr va distruge automat conexiunea:\n";
         return; // Regula 2 (Item 13): Destructorul lui unique_ptr apeleaza automat delete!
     }
 }
 
-int main() {
+int main()
+{
     std::cout << "=== ITEM 13: Use objects to manage resources ===\n\n";
 
     // 1. Gresit: Raw pointer cu iesire prematura (Memory Leak)
@@ -47,7 +51,7 @@ int main() {
         {
             std::shared_ptr<ServerConnection> sp2 = sp1; // copiere permisa -> creste contorul de referinte
             std::shared_ptr<ServerConnection> sp3;
-            sp3 = sp2;                                   // atribuire permisa -> toti 3 impart aceeasi conexiune
+            sp3 = sp2; // atribuire permisa -> toti 3 impart aceeasi conexiune
             std::cout << "  [shared_ptr] In blocul intern (sp1, sp2, sp3) | refCount = " << sp1.use_count() << "\n";
             sp3->afisare();
         }
@@ -109,7 +113,7 @@ int main() {
         std::cout << "  -> Transferam proprietatea resursei din owner1 in owner2:\n";
         ExclusiveConnectionOwner owner2 = std::move(owner1);
         owner1.afisare(); // owner1 a devenit nullptr
-        owner2.afisare(); // owner2 detine acum conexiunea #303 si o va elibera la final
+        owner2.afisare(); // owner2 detine acum conexiunea si o va elibera la final
     }
 
     return 0;

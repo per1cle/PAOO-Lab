@@ -2,42 +2,44 @@
 #include <iostream>
 #include <string>
 
-// ============================================================================
 // ITEM 10: Varianta GRESITA - operator= returneaza void (nu permite inlantuirea)
-// ============================================================================
-class BadReturnCar {
+class BadReturnCar
+{
 public:
     std::string model;
     int hp;
 
-    BadReturnCar(const std::string& m, int h) : model(m), hp(h) {}
+    BadReturnCar(const std::string &m, int h) : model(m), hp(h) {}
 
     // Gresit: returneaza void in loc de BadReturnCar&
-    void operator=(const BadReturnCar& other) {
+    void operator=(const BadReturnCar &other)
+    {
         model = other.model;
         hp = other.hp;
         std::cout << "  [BadReturnCar operator= (void)] Atribuit \"" << model << "\", dar nu se poate face c1 = c2 = c3!\n";
     }
 };
 
-// ============================================================================
 // ITEM 11: Varianta GRESITA - operator= FARA verificare de self-assignment
 // Daca facem c = c, isi sterge propriul pointer inainte sa il copieze!
-// ============================================================================
-class UnsafeSelfCar {
+class UnsafeSelfCar
+{
 public:
     std::string model;
-    int* serviceYear;
+    int *serviceYear;
 
-    UnsafeSelfCar(const std::string& m, int year) : model(m) {
+    UnsafeSelfCar(const std::string &m, int year) : model(m)
+    {
         serviceYear = new int(year);
     }
 
-    ~UnsafeSelfCar() {
+    ~UnsafeSelfCar()
+    {
         delete serviceYear;
     }
 
-    UnsafeSelfCar& operator=(const UnsafeSelfCar& other) {
+    UnsafeSelfCar &operator=(const UnsafeSelfCar &other)
+    {
         // GRESIT: Nu verificam if (this == &other)!
         // Daca this == &other, delete serviceYear sterge si other.serviceYear!
         delete serviceYear;
@@ -47,33 +49,36 @@ public:
         return *this;
     }
 
-    void afisare() const {
+    void afisare() const
+    {
         std::cout << "  [UnsafeSelfCar] Model: \"" << model
-                  << "\" | An revizie la adresa " << static_cast<const void*>(serviceYear)
+                  << "\" | An revizie la adresa " << static_cast<const void *>(serviceYear)
                   << ": " << *serviceYear << "\n";
     }
 };
 
-// ============================================================================
 // ITEM 12: Varianta GRESITA 1 - Uitam sa copiem un membru nou adaugat in clasa
-// ============================================================================
-class IncompleteCopyCar {
+class IncompleteCopyCar
+{
 public:
     std::string model;
     int hp;
     int mileageKm; // Membru adaugat ulterior, uitat in copy constructor si operator=
 
-    IncompleteCopyCar(const std::string& m, int h, int km)
+    IncompleteCopyCar(const std::string &m, int h, int km)
         : model(m), hp(h), mileageKm(km) {}
 
     // GRESIT: Copiaza model si hp, dar uita de mileageKm!
-    IncompleteCopyCar(const IncompleteCopyCar& other)
-        : model(other.model), hp(other.hp) /* mileageKm ramane neinitializat! */ {
+    IncompleteCopyCar(const IncompleteCopyCar &other)
+        : model(other.model), hp(other.hp) /* mileageKm ramane neinitializat! */
+    {
         std::cout << "  [Gresit - IncompleteCopyCar] Copy constructor a uitat sa copieze mileageKm!\n";
     }
 
-    IncompleteCopyCar& operator=(const IncompleteCopyCar& other) {
-        if (this != &other) {
+    IncompleteCopyCar &operator=(const IncompleteCopyCar &other)
+    {
+        if (this != &other)
+        {
             model = other.model;
             hp = other.hp;
             // GRESIT: am uitat mileageKm = other.mileageKm;
@@ -81,27 +86,29 @@ public:
         return *this;
     }
 
-    void afisare() const {
+    void afisare() const
+    {
         std::cout << "  IncompleteCopyCar [Model: \"" << model
                   << "\" | HP: " << hp
                   << " | Kilometraj: " << mileageKm << " km]\n";
     }
 };
 
-// ============================================================================
 // ITEM 12: Varianta GRESITA 2 - Clasa derivata care uita sa copieze clasa de baza
-// ============================================================================
-class BadDerivedCar : public Car {
+class BadDerivedCar : public Car
+{
 private:
     int batteryKwh;
 
 public:
-    BadDerivedCar(const std::string& b, const std::string& m, int hp, int bat)
+    BadDerivedCar(const std::string &b, const std::string &m, int hp, int bat)
         : Car(b, m, hp, nullptr, 0), batteryKwh(bat) {}
 
     // GRESIT: Nu apeleaza Car::operator=(other), deci brand, model si hp NU se copiaza!
-    BadDerivedCar& operator=(const BadDerivedCar& other) {
-        if (this != &other) {
+    BadDerivedCar &operator=(const BadDerivedCar &other)
+    {
+        if (this != &other)
+        {
             batteryKwh = other.batteryKwh;
             std::cout << "  [Gresit - BadDerivedCar operator=] S-a copiat DOAR batteryKwh ("
                       << batteryKwh << " kWh), dar partea de baza Car a ramas nemodificata!\n";
@@ -109,7 +116,8 @@ public:
         return *this;
     }
 
-    void afisare() const override {
+    void afisare() const override
+    {
         std::cout << "  BadDerivedCar [Brand: \"" << brand
                   << "\" | Model: \"" << model
                   << "\" | HP: " << horsePower
@@ -117,17 +125,18 @@ public:
     }
 };
 
-int main() {
+int main()
+{
     std::cout << "=== ITEM 10: Have assignment operators return a reference to *this ===\n\n";
 
     // Gresit: operator= returneaza void -> nu putem face atribuire inlantuita (c1 = c2 = c3)
     BadReturnCar bc1("Logan", 90);
     BadReturnCar bc2("Sandero", 100);
     bc2 = bc1;
-    // BadReturnCar bc3("Duster", 130);
+    BadReturnCar bc3("Duster", 130);
     // bc3 = bc2 = bc1; // EROARE de compilare: operator= returneaza void!
 
-    // Corect: clasa Car returneaza Car& (*this), permitand inlantuirea ca la tipurile int (x = y = z = 15)
+    // Corect: clasa Car returneaza Car& (*this), permitand inlantuirea
     int revizii1[] = {2021, 2022, 2023};
     int revizii2[] = {2020};
     Car c1("Dacia", "Duster", 150, revizii1, 3);
@@ -135,7 +144,7 @@ int main() {
     Car c3("Mazda", "3", 186, nullptr, 0);
 
     std::cout << "\n  -> Executam atribuirea inlantuita: c3 = c2 = c1;\n";
-    c3 = c2 = c1; // se evalueaza c3 = (c2 = c1)
+    c3 = c2 = c1;
 
     std::cout << "  -> Executam si operator+= inlantuit: (c1 += 20) += 10;\n";
     (c1 += 20) += 10;
@@ -156,7 +165,7 @@ int main() {
     c1 = c1;
 
     std::cout << "  -> Self-assignment ascuns prin referinta/alias (refCar = c1):\n";
-    Car& refCar = c1;
+    Car &refCar = c1;
     refCar = c1; // this si &other pointeaza la acelasi obiect!
     c1.afisare();
 
